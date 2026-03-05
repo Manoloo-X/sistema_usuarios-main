@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Usuarios - Actividad 2</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- =====================================================
+         HEADER DE LA APLICACIÓN
+         ===================================================== -->
+    <header class="header">
+        <div class="container">
+            <h1>📋 Sistema de Gestión de Usuarios</h1>
+            <p class="subtitle">Demostración de Patrones de Diseño + SOLID</p>
+        </div>
+    </header>
+
+    <!-- =====================================================
+         CONTENEDOR PRINCIPAL
+         ===================================================== -->
+    <main class="container">
+        
+        <!-- Estadísticas Rápidas -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value" id="stat-total">0</div>
+                <div class="stat-label">Total Usuarios</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔑</div>
+                <div class="stat-value" id="stat-admins">0</div>
+                <div class="stat-label">Administradores</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👤</div>
+                <div class="stat-value" id="stat-normales">0</div>
+                <div class="stat-label">Usuarios Normales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" id="stat-activos">0</div>
+                <div class="stat-label">Activos</div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             FORMULARIO CREAR/EDITAR USUARIO
+             ===================================================== -->
+        <section class="form-section">
+            <h2 id="form-title">➕ Agregar Nuevo Usuario</h2>
+            
+            <form id="user-form">
+                <input type="hidden" id="user-id" name="id">
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nombre">Nombre Completo *</label>
+                        <input 
+                            type="text" 
+                            id="nombre" 
+                            name="nombre" 
+                            placeholder="Ej: Juan Pérez"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            placeholder="usuario@email.com"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tipo_usuario">Tipo de Usuario</label>
+                        <select id="tipo_usuario" name="tipo_usuario">
+                            <option value="normal">👤 Usuario Normal</option>
+                            <option value="admin">🔑 Administrador</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Mensajes de error -->
+                <div id="form-errors" class="alert alert-error hidden"></div>
+
+                <!-- Botones -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btn-submit">
+                        <span id="btn-text">➕ Crear Usuario</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="btn-cancel" onclick="cancelEdit()">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- =====================================================
+             FILTROS Y BÚSQUEDA
+             ===================================================== -->
+        <section class="filters-section">
+            <h3>🔍 Filtrar Usuarios</h3>
+            
+            <div class="filters-grid">
+                <div class="form-group">
+                    <label for="filter-search">Buscar:</label>
+                    <input 
+                        type="text" 
+                        id="filter-search" 
+                        placeholder="Buscar por nombre o email..."
+                        oninput="loadUsers()"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="filter-tipo">Tipo:</label>
+                    <select id="filter-tipo" onchange="loadUsers()">
+                        <option value="">Todos</option>
+                        <option value="admin">Administradores</option>
+                        <option value="normal">Normales</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filter-activo">Estado:</label>
+                    <select id="filter-activo" onchange="loadUsers()">
+                        <option value="">Todos</option>
+                        <option value="1" selected>Activos</option>
+                        <option value="0">Inactivos</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <button class="btn btn-secondary" onclick="clearFilters()">
+                        🔄 Limpiar Filtros
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             TABLA DE USUARIOS
+             ===================================================== -->
+        <section class="table-section">
+            <h3>👥 Lista de Usuarios</h3>
+            
+            <!-- Loading spinner -->
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Cargando usuarios...</p>
+            </div>
+
+            <!-- Tabla -->
+            <div class="table-responsive">
+                <table id="users-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Iniciales</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Fecha Creación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                        <!-- Se llena dinámicamente con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mensaje cuando no hay resultados -->
+            <div id="no-results" class="no-results hidden">
+                <div class="emoji">📭</div>
+                <p>No se encontraron usuarios</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+    <footer class="footer">
+        <div class="container">
+            <p>Sistema de Usuarios - Actividad 2: Patrones de Diseño + SOLID</p>
+            <p class="footer-patterns">
+                Patrones aplicados: 
+                <span class="badge">Singleton</span>
+                <span class="badge">Factory</span>
+                <span class="badge">Strategy</span>
+                <span class="badge">Observer</span>
+                <span class="badge">Repository</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- =====================================================
+         SCRIPTS
+         ===================================================== -->
+    <script src="js/patterns/NotificationStrategy.js"></script>
+    <script src="js/validators/UserValidator.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
